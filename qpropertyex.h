@@ -81,7 +81,6 @@ Q_PROPERTY(TYPE NAME READ NAME WRITE set##NAME NOTIFY NAME##Changed STORED STORE
 }                                                                                       \
     protected:                                                                          \
     TYPE m_##NAME = DEFAULT_VALUE;
-
 /*
  * Q_PROPERTY_QML（VariantMap / 单对象模型）
  *
@@ -99,34 +98,34 @@ Q_PROPERTY(TYPE NAME READ NAME WRITE set##NAME NOTIFY NAME##Changed STORED STORE
 Q_PROPERTY_QML_STORED(TYPE, NAME, true)
 
 #define Q_PROPERTY_QML_STORED(TYPE, NAME, STORE)                                                \
-    Q_PROPERTY(QVariantMap NAME READ get##NAME WRITE set##NAME NOTIFY NAME##Changed STORED STORE)\
+Q_PROPERTY(QVariantMap NAME READ get##NAME WRITE set##NAME NOTIFY NAME##Changed STORED STORE)\
     public:                                                                                 \
     Q_SIGNAL void NAME##Changed();                                                          \
     QVariantMap get##NAME() {                                                               \
         if (m_##NAME == nullptr) {                                                          \
             m_##NAME = new TYPE(this);                                                      \
-        }                                                                                   \
+    }                                                                                   \
         return QObjectHelper::qobject2variantmap(m_##NAME);                                 \
-    }                                                                                       \
+}                                                                                       \
     void set##NAME(const QVariantMap& value) {                                              \
         if (m_##NAME) {                                                                     \
             m_##NAME->deleteLater();                                                        \
             m_##NAME = nullptr;                                                             \
-        }                                                                                   \
+    }                                                                                   \
         if (!value.isEmpty()) {                                                             \
             m_##NAME = new TYPE(this);                                                      \
             m_##NAME->fromVariantMap(value);                                                \
-        }                                                                                   \
+    }                                                                                   \
         emit NAME##Changed();                                                               \
-    }                                                                                       \
+}                                                                                       \
     bool update##NAME(const QVariantMap& value) {                                           \
         if (m_##NAME) {                                                                     \
             m_##NAME->fromVariantMap(value);                                                \
             emit NAME##Changed();                                                           \
             return true;                                                                    \
-        }                                                                                   \
+    }                                                                                   \
         return false;                                                                       \
-    }                                                                                       \
+}                                                                                       \
     private:                                                                                \
     TYPE* m_##NAME = nullptr;
 
@@ -264,6 +263,11 @@ public:                                                                         
         }                                                                                   \
         m_##NAME.clear();                                                                   \
         emit NAME##Changed();                                                               \
+    }                                                                                       \
+    Q_INVOKABLE QVariantMap NAME##At(int index, bool fullVersion = false) {                \
+        if(m_##NAME.size()>0 && m_##NAME.size()>index)                                                           \
+            return m_##NAME[index]->variantMap(fullVersion);                                \
+        return QVariantMap();                                                               \
     }                                                                                       \
     /* 仅供 C++ 使用，不推荐 QML 调 */                                                       \
     int NAME##IndexOf(TYPE* item) const {                                                   \

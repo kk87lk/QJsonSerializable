@@ -29,7 +29,7 @@ QObjectHelper::~QObjectHelper()
 *
 * @param object The QObject instance to be converted.
 */
-QJsonObject QObjectHelper::qobject2qjsonobject( const QObject* object)
+QJsonObject QObjectHelper::qobject2qjsonobject(const QObject* object, bool fullVersion)
 {
     QJsonObject result;
     if (!object)
@@ -41,7 +41,7 @@ QJsonObject QObjectHelper::qobject2qjsonobject( const QObject* object)
         QMetaProperty metaproperty = metaObject->property(i);
         const char *name = metaproperty.name();
 
-        if ((!metaproperty.isStored()) || (!metaproperty.isReadable()) || name == QLatin1String("objectName"))
+        if ((!metaproperty.isStored() && !fullVersion) || (!metaproperty.isReadable()) || name == QLatin1String("objectName"))
             continue;
 
         QVariant value = object->property(name);
@@ -49,11 +49,11 @@ QJsonObject QObjectHelper::qobject2qjsonobject( const QObject* object)
             QJsonArray list;
             auto objs = value.value<QList<QObject*>>();
             for (QObject* obj : objs)
-                list.append(obj ? qobject2qjsonobject(obj) : QJsonObject());
+                list.append(obj ? qobject2qjsonobject(obj, fullVersion) : QJsonObject());
             result.insert(name, list);
         } else if (value.canConvert<QObject*>()) {
             QObject* child = value.value<QObject*>();
-            result.insert(name, child ? qobject2qjsonobject(child) : QJsonObject());
+            result.insert(name, child ? qobject2qjsonobject(child, fullVersion) : QJsonObject());
         } else if (value.userType() == QMetaType::QByteArray) {
             QByteArray ba = value.toByteArray();
             result.insert(name, QString::fromUtf8(ba.toBase64()));
@@ -64,7 +64,7 @@ QJsonObject QObjectHelper::qobject2qjsonobject( const QObject* object)
     return result;
 }
 
-QVariantMap QObjectHelper::qobject2variantmap(const QObject* object)
+QVariantMap QObjectHelper::qobject2variantmap(const QObject* object, bool fullVersion)
 {
     QVariantMap result;
     if (!object) return result;
@@ -76,7 +76,7 @@ QVariantMap QObjectHelper::qobject2variantmap(const QObject* object)
         QMetaProperty metaproperty = metaObject->property(i);
         const char* name = metaproperty.name();
 
-        if ((!metaproperty.isStored()) || (!metaproperty.isReadable()) || name == QLatin1String("objectName"))
+        if ((!metaproperty.isStored() && !fullVersion) || (!metaproperty.isReadable()) || name == QLatin1String("objectName"))
             continue;
 
         QVariant value = object->property(name);
@@ -88,7 +88,7 @@ QVariantMap QObjectHelper::qobject2variantmap(const QObject* object)
             QVariantList list;
             auto objs = value.value<QList<QObject*>>();
             for (QObject* obj : objs)
-                list.append(obj ? qobject2variantmap(obj) : QVariant());
+                list.append(obj ? qobject2variantmap(obj, fullVersion) : QVariant());
             result.insert(name, list);
         }
         /**
@@ -97,7 +97,7 @@ QVariantMap QObjectHelper::qobject2variantmap(const QObject* object)
          */
         else if (value.canConvert<QObject*>()) {
             QObject* child = value.value<QObject*>();
-            result.insert(name, child ? qobject2variantmap(child) : QVariantMap());
+            result.insert(name, child ? qobject2variantmap(child, fullVersion) : QVariantMap());
         }
         // QByteArray → Base64（和你 json2qobject 对称）
         else if (value.userType() == QMetaType::QByteArray) {
@@ -118,10 +118,10 @@ QVariantMap QObjectHelper::qobject2variantmap(const QObject* object)
 *
 * @param object The QObject instance to be converted.
 */
-QString QObjectHelper::qobject2json(const QObject *object)
+QString QObjectHelper::qobject2json(const QObject *object, bool fullVersion)
 {
     QString result("");
-    QJsonObject jsonobj = QObjectHelper::qobject2qjsonobject(object);
+    QJsonObject jsonobj = QObjectHelper::qobject2qjsonobject(object, fullVersion);
     QJsonDocument doc(jsonobj);
     return doc.toJson(QJsonDocument::Compact);
 }

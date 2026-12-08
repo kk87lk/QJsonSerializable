@@ -55,16 +55,16 @@ public:
      * @brief 序列化对象为 QJsonObject
      * @return 序列化后的 QJsonObject
      */
-    inline QJsonObject jsonObject() {
-        return QObjectHelper::qobject2qjsonobject(this);
+    inline QJsonObject jsonObject(bool fullVersion = false) {
+        return QObjectHelper::qobject2qjsonobject(this, fullVersion);
     }
 
     /**
      * @brief 序列化对象为 QVariantMap
      * @return 序列化后的 QVariantMap
      */
-    Q_INVOKABLE inline QVariantMap variantMap() {
-        return QObjectHelper::qobject2variantmap(this);
+    Q_INVOKABLE inline QVariantMap variantMap(bool fullVersion = false) {
+        return QObjectHelper::qobject2variantmap(this, fullVersion);
     }
 
     /**

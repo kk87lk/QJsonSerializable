@@ -29,21 +29,21 @@ public:
      * @param object 待转换的 QObject 对象指针
      * @return 转换后得到的 QJsonObject
      */
-    static QJsonObject qobject2qjsonobject(const QObject* object);
+    static QJsonObject qobject2qjsonobject(const QObject* object, bool fullVersion = false);
 
     /**
      * @brief 将 QObject 对象转换为 QVariantMap
      * @param object 待转换的 QObject 对象指针
      * @return 转换后得到的 QVariantMap
      */
-    static QVariantMap qobject2variantmap(const QObject* object);
+    static QVariantMap qobject2variantmap(const QObject* object, bool fullVersion = false);
 
     /**
      * @brief 将 QObject 对象转换为 JSON 字符串格式
      * @param object 待转换的 QObject 对象指针
      * @return 转换后得到的 JSON 字符串
      */
-    static QString qobject2json(const QObject* object);
+    static QString qobject2json(const QObject* object, bool fullVersion = false);
 
 
     // =========================================================================
